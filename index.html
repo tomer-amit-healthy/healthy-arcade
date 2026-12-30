@@ -222,6 +222,21 @@ h1,h2,h3{margin:0}
   .screen{padding-top:12px}
   .song .how{font-size:13.5px;opacity:.7;margin-top:4px}
 }
+
+/* phones, roomier: no card around the board, no flow tube, bigger board */
+@media(max-width:560px){
+  .page{padding:10px 10px 24px}
+  .phonecol::before{display:none}
+  .screen{background:none;box-shadow:none;padding:6px 0 0;gap:12px}
+  .screen::before{display:none}
+  .boardwrap{padding:0 2px 8px}
+  .flow,.fhead{display:none!important}
+  .refwrap{width:44%;margin-bottom:0}
+  .song b{font-size:26px}
+  .song .how{font-size:14px;opacity:.75;max-width:32ch;margin-left:auto;margin-right:auto}
+  .tools{gap:10px}
+  .tools .btn{min-height:44px;font-size:15px;padding:0 18px;border-radius:14px}
+}
 .foot{grid-column:1/-1;text-align:center;color:var(--soft);font:700 13px var(--text);opacity:.8;margin-top:6px}
 
 @media(prefers-reduced-motion:reduce){
