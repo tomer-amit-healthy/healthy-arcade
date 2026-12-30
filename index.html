@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Healthy Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Candy pop arcade: light cream ground with pastel blobs, chunky 3D buttons, a toy-card stage for the real colour board */
+:root{color-scheme:light;--bg:#fff7ef;--ink:#2a2150;--soft:#6e6790;--panel:#ffffff;--edge:#ece4f7;--water:#1d6ff2;--leaf:#20b46a;--star:#f2a900;
+  --pink:#ff5fa2;--violet:#8b5cf6;--sky:#22b5f0;--orange:#ff9135;--mint:#2fcf86;--sun:#ffc531;
+  --display:Fredoka,Nunito,system-ui,sans-serif;--text:Nunito,system-ui,sans-serif;--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:600 16px/1.45 var(--text);overflow-x:clip;
+  background:
+   radial-gradient(38vmax 38vmax at -6% -8%,#ffd6ea 0,rgba(255,214,234,0) 70%),
+   radial-gradient(34vmax 34vmax at 106% 4%,#d9ecff 0,rgba(217,236,255,0) 70%),
+   radial-gradient(40vmax 40vmax at 100% 104%,#fff0b8 0,rgba(255,240,184,0) 70%),
+   radial-gradient(36vmax 36vmax at -4% 100%,#d8f7e6 0,rgba(216,247,230,0) 70%),
+   var(--bg);background-attachment:fixed}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0}
+.how{margin:0;color:var(--soft);font-size:15px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+
+/* squishy 3D buttons */
+.btn{--b:#fff;--bs:#dcd3ee;--bc:var(--ink);font:600 16px var(--display);letter-spacing:.01em;min-height:48px;padding:0 20px;border-radius:16px;border:2px solid var(--bs);background:var(--b);color:var(--bc);cursor:pointer;
+  box-shadow:0 5px 0 var(--bs);transform:translateY(0);transition:transform .18s var(--spring),box-shadow .18s var(--spring),filter .15s;-webkit-tap-highlight-color:transparent}
+.btn:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 6px 0 var(--bs)}
+.btn:active:not(:disabled){transform:translateY(4px) scale(.97,.95);box-shadow:0 1px 0 var(--bs);transition-duration:.06s}
+.btn.main{--b:#3d7bff;--bs:#2453c7;--bc:#fff;border-color:var(--bs)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+
+/* page */
+.page{max-width:1120px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:18px;grid-template-columns:minmax(0,520px);justify-content:center;grid-template-areas:"head" "pick" "phone"}
+@media(min-width:1000px){.page{grid-template-columns:400px 520px;grid-template-rows:auto 1fr;grid-template-areas:"head phone" "pick phone";column-gap:56px;row-gap:26px;align-content:start;align-items:start;padding-top:28px}.head{padding-top:40px}}
+.head{grid-area:head}
+.badge{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--violet);background:#fff;border:2px solid #e8defd;box-shadow:0 3px 0 #e8defd;padding:6px 12px;border-radius:999px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px #d4f7e6}
+.logo{font:700 clamp(54px,14vw,84px)/.95 var(--display);letter-spacing:-.02em;margin:14px 0 8px}
+.logo small{display:block;font:700 .4em/1 var(--display);letter-spacing:.01em;color:var(--ink);margin:0 0 .1em .04em}
+.logo span{display:inline-block;color:var(--c);text-shadow:0 .06em 0 var(--cs);animation:hop 3.2s var(--spring) infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes hop{0%,70%,100%{transform:none}78%{transform:translateY(-.12em) rotate(-4deg)}88%{transform:translateY(0) scale(1.04,.96)}}
+.sub{margin:0;font:700 clamp(17px,4.4vw,20px)/1.35 var(--text);color:var(--soft);max-width:30ch}
+
+/* game picker: chunky candy tiles */
+.pick{grid-area:pick;display:grid;gap:10px}
+.pick .lbl{font:800 13px var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 14px}
+.tab{--c:var(--pink);--cs:#d63c80;position:relative;display:grid;grid-template-columns:1fr;align-content:start;justify-items:start;row-gap:3px;text-align:left;
+  min-height:118px;padding:14px 16px;border-radius:22px;border:0;cursor:pointer;color:#fff;background:var(--c);
+  background-image:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);
+  box-shadow:0 6px 0 var(--cs),0 14px 22px -10px var(--cs);transition:transform .22s var(--spring),box-shadow .22s var(--spring);-webkit-tap-highlight-color:transparent}
+.tab .gl{margin-bottom:8px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.28);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);transition:transform .3s var(--spring)}
+.tab .nm{font:600 17px/1.1 var(--display);text-shadow:0 1px 0 rgba(0,0,0,.12)}
+.tab .ds{font:700 12.5px/1.25 var(--text);opacity:.92}
+.tab:hover{transform:translateY(-3px) rotate(-1deg)}
+.tab:hover .gl{transform:rotate(-10deg) scale(1.12)}
+.tab:active{transform:translateY(5px) scale(.98);box-shadow:0 1px 0 var(--cs),0 4px 10px -6px var(--cs);transition-duration:.06s}
+.tab[aria-selected=true]{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c),0 6px 0 7px var(--cs)}
+.tab[aria-selected=true]::after{content:"Playing";position:absolute;top:-10px;right:12px;font:800 10.5px var(--text);letter-spacing:.1em;text-transform:uppercase;background:#fff;color:var(--cs);padding:3px 8px;border-radius:999px;box-shadow:0 2px 0 var(--cs)}
+@media(max-width:560px){.tabs{grid-template-columns:repeat(3,1fr);gap:14px 10px}.tab{justify-items:center;text-align:center;row-gap:6px;min-height:96px;padding:12px 6px 10px}.tab .gl{margin-bottom:0;width:40px;height:40px;font-size:22px}.tab .nm{font-size:14.5px}.tab .ds{display:none}.tab[aria-selected=true]::after{right:50%;transform:translateX(50%)}}
+
+/* stage: the toy card */
+.phonecol{grid-area:phone;display:grid;place-items:center;position:relative}
+.phonecol::before{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,120,.22),rgba(60,40,120,0));filter:blur(4px);pointer-events:none}
+.screen{width:100%;display:grid;gap:14px;justify-items:center;align-content:center;position:relative;padding:22px 10px 22px;border-radius:36px;background:#fff;
+  box-shadow:0 0 0 3px #efe7fb,0 12px 0 #e7ddf7,0 12px 0 3px #ddd0f3,0 40px 60px -24px rgba(70,40,140,.35)}
+@media(min-width:560px){.screen{padding:26px 18px 24px}}
+.screen::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(139,92,246,.06),rgba(255,255,255,0) 30%)}
+.screen .tools{justify-content:center}
+.boardwrap{position:relative;width:100%;padding:22px}
+.refwrap{width:58%;margin-bottom:-6px;filter:drop-shadow(0 6px 0 #e2e5ea)}
+.flow{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.flow path{fill:none;stroke-linecap:round}
+.ftrack{stroke:#eef0fb;stroke-width:9}
+.fliq{stroke:url(#liq);stroke-width:9}
+.fsheen{stroke:rgba(255,255,255,.6);stroke-width:4;stroke-dasharray:14 54;animation:sheen 2.6s linear infinite}
+@keyframes sheen{to{stroke-dashoffset:-68}}
+.fhead{position:absolute;width:15px;height:15px;border-radius:50%;background:#eaf6ff;transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(29,111,242,.22),0 0 16px 4px rgba(143,208,255,.85);animation:bob 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{box-shadow:0 0 0 9px rgba(29,111,242,.06),0 0 22px 6px rgba(143,208,255,.55)}}
+.boardwrap.full .fliq{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.5}}
+.song{text-align:center;padding:0 8px}
+.song b{font:700 clamp(26px,7vw,32px)/1.1 var(--display);display:block;letter-spacing:-.01em}
+.song b.skip{cursor:pointer}
+.song .how{font-size:16.5px;color:var(--ink);opacity:.8;margin-top:6px;font-weight:700}
+.song .step{display:inline-block;color:var(--violet);background:#f3eeff;font:800 13.5px var(--text);padding:4px 12px;border-radius:999px;margin-top:8px;min-height:1.5em}
+.song .step:empty{display:none}
+.song .how.soon{color:#1d6ff2;opacity:1;font-weight:800}
+
+/* the board (faithful colours; gloss and depth added) */
+.plate{position:relative;width:100%;aspect-ratio:852/855;background:#d6d9de;border-radius:7%;container-type:inline-size;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(0,0,0,.05),0 7px 0 #bfc3ca,0 18px 26px -10px rgba(30,30,70,.35)}
+.d{position:absolute;width:13.8%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:0;padding:0;cursor:pointer;transition:transform .2s var(--spring),box-shadow .12s,opacity .2s,background .25s;-webkit-tap-highlight-color:transparent}
+.d::after{content:"";position:absolute;left:50%;top:50%;width:114%;height:114%;transform:translate(-50%,-50%);border-radius:50%}
+.d:not(.pad)::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5) 0,rgba(255,255,255,.1) 22%,rgba(255,255,255,0) 36%),radial-gradient(circle at 50% 105%,rgba(0,0,0,.07),rgba(0,0,0,0) 55%)}
+.d:not(.pad):not(.blank):not(.card){filter:drop-shadow(0 2px 0 rgba(0,0,0,.16))}
+@media(hover:hover){.d:not(.pad):not(.next):not(.wave):not(.show):not(.gone):not(.fresh):not(.sel):hover{animation:wiggle .45s var(--spring)}}
+@keyframes wiggle{0%{transform:translate(-50%,-50%)}30%{transform:translate(-50%,-50%) rotate(-9deg) scale(1.08)}60%{transform:translate(-50%,-50%) rotate(6deg) scale(1.08)}100%{transform:translate(-50%,-50%) scale(1)}}
+.fid{position:absolute;width:12.6%;aspect-ratio:1;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.plate.cue .d:not(.next):not(.pad){opacity:.62}
+.d.next{box-shadow:0 0 0 4px #fff,0 0 0 10px #1d6ff2;animation:pulse 1.8s ease-in-out infinite;z-index:2}
+.d.next.strong{animation-duration:1.1s}
+.d.ping{transform:translate(-50%,-50%) scale(1.3);z-index:2}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #fff,0 0 0 16px #1d6ff2}}
+.d.pad{--well:#fbe6ef;--rim:#e47dae;--liq:#f39cc4;--lv:0;width:11.87%;background:var(--well);overflow:hidden;cursor:default;box-shadow:inset 0 0 0 var(--rimw,max(2px,.5cqi)) var(--rim);transition:transform .12s,opacity .2s}
+.d.pad .lq{position:absolute;left:0;right:0;bottom:0;height:calc(var(--lv)*100%);background:var(--liq);transition:height .9s ease-out,background .4s}
+.d.pad .lq::before{content:"";position:absolute;left:-50%;width:200%;aspect-ratio:1;bottom:calc(100% - 7%);background:var(--well);border-radius:42%;animation:swirl 2.4s linear infinite}
+.d.pad.lit .lq::before{display:none}
+.d.pad::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;transform:none;border-radius:50%;box-shadow:inset 0 0 0 var(--rimw,max(2px,.5cqi)) var(--rim);pointer-events:none}
+.d.pad.popin{animation:pop .45s var(--spring)}
+@keyframes swirl{to{transform:rotate(360deg)}}
+.d.wave{animation:wave .7s ease-out both}
+@keyframes wave{40%{transform:translate(-50%,-62%) scale(1.16)}100%{transform:translate(-50%,-50%)}}
+.plate.done .d.pad.lit .lq{animation:padglow 2s ease-in-out infinite}
+@keyframes padglow{50%{background:#f7bcd7}}
+.song .how.yay{color:var(--leaf);opacity:1;font-weight:800}
+@keyframes pop{50%{transform:translate(-50%,-50%) scale(1.22)}}
+.halo{position:absolute;width:19%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(29,111,242,.6),rgba(29,111,242,0) 68%);opacity:0;pointer-events:none;transition:opacity .4s}
+.plate.soon .halo{opacity:1;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+.d.card{background:#f3f4f6;box-shadow:inset 0 0 0 3px #b9bec6}
+.d.card:not(.up)::before{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0,rgba(255,255,255,0) 40%)}
+.d.card.up{box-shadow:none;animation:flip .32s var(--spring)}
+.d.card.done{box-shadow:0 0 0 3px #fff;cursor:default}
+@keyframes flip{0%{transform:translate(-50%,-50%) scaleX(.1)}100%{transform:translate(-50%,-50%) scaleX(1)}}
+.d.show{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 0 5px #fff,0 0 22px 6px rgba(255,255,255,.9);z-index:3}
+.d.blank{background:#eef0f3;box-shadow:inset 0 0 0 3px #b9bec6}
+.d.paint.ok{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--leaf)}
+#ref .d{cursor:default}
+#ref .d:hover{animation:none}
+
+/* carry-over stamps */
+.stamps{display:flex;gap:8px;align-items:center;justify-content:center;background:#fff8e6;border:2px solid #ffe7a8;box-shadow:0 3px 0 #ffe7a8;padding:6px 12px 6px 14px;border-radius:999px}
+.stamps .lbl{font:800 12px var(--text);color:#b98500;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+.stamp{width:28px;height:28px;border-radius:50%;border:2px dashed #e9c96b;display:grid;place-items:center;font-size:14px;color:#fff;line-height:1}
+.stamp.on{border:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 0 rgba(0,0,0,.12)}
+.stamp.new{animation:stampin .7s var(--spring)}
+@keyframes stampin{0%{transform:scale(2.2) rotate(-25deg);opacity:0}70%{transform:scale(.9)}100%{transform:none}}
+
+/* link the dots, mono */
+.plate.linking{touch-action:none}
+.plate .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.d.lk{transition:transform .14s,opacity .25s,background .2s}
+.d.lk.sel{transform:translate(-50%,-50%) scale(1.14);z-index:2}
+.d.lk.gone{transform:translate(-50%,-50%) scale(.2);opacity:0}
+.d.lk.fresh{animation:fresh .36s var(--spring)}
+@keyframes fresh{from{transform:translate(-50%,-50%) scale(.3);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.plate.mono{background:#e3ebf5}
+.wellrow{display:flex;gap:10px;justify-content:center;margin:-4px 0 -6px}
+.wellrow .d.pad{position:relative;transform:none;width:clamp(22px,7vw,30px);--rimw:3px}
+.wellrow .d.pad.popin{animation:popr .45s var(--spring)}
+@keyframes popr{50%{transform:scale(1.22)}}
+.wellrow.mono .d.pad{--well:#fbe4e0;--rim:#e58a7c;--liq:#e58a7c}
+.plate.mono .d.pad{--well:#fbe4e0;--rim:#e58a7c;--liq:#e58a7c}
+.plate.mono.done .d.pad.lit .lq{animation:padglowm 2s ease-in-out infinite}
+@keyframes padglowm{50%{background:#f2b8b2}}
+.plate.mono .d.next{box-shadow:0 0 0 4px #fff,0 0 0 10px #d9574b}
+.plate.mono .d.show{box-shadow:0 0 0 5px #fff,0 0 22px 6px rgba(229,138,124,.9)}
+.monorow{display:flex;align-items:center;justify-content:center;gap:10px;font:700 14.5px var(--text);color:var(--soft);cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+.monorow input{appearance:none;-webkit-appearance:none;margin:0;width:44px;height:26px;border-radius:999px;background:#e6e1f2;position:relative;cursor:pointer;transition:background .2s;box-shadow:inset 0 2px 0 rgba(0,0,0,.06)}
+.monorow input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15);transition:transform .25s var(--spring)}
+.monorow input:checked{background:var(--violet)}
+.monorow input:checked::after{transform:translateX(18px)}
+.monorow input:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.d.found{box-shadow:0 0 0 4px #fff,0 0 0 9px var(--leaf);z-index:2}
+
+/* win box */
+.win{position:absolute;inset:0;border-radius:36px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);display:grid;place-items:center;text-align:center;gap:16px;align-content:center;z-index:5;animation:winin .35s ease-out}
+.win b{font:700 clamp(36px,10vw,46px)/1 var(--display);color:var(--leaf);text-shadow:0 4px 0 #bfeed5;animation:boing .7s var(--spring) both}
+.win b::before{content:"🎉";display:block;font-size:.95em;margin-bottom:10px;text-shadow:none}
+.win .btn{animation:boing .7s .12s var(--spring) both;min-height:54px;font-size:18px;padding:0 28px}
+@keyframes winin{from{opacity:0}}
+@keyframes boing{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none}}
+
+/* confetti */
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:36px;z-index:6}
+.confetti i{position:absolute;left:50%;top:42%;width:10px;height:14px;border-radius:3px;background:var(--c);opacity:0;animation:conf 1.5s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--dl)}
+.confetti i.r{border-radius:50%;width:10px;height:10px}
+@keyframes conf{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(.6)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1)}}
+
+/* showcase: the monochrome design test stays out of sight */
+.monorow{display:none!important}
+.snd{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:800 13px var(--text);color:#b98500;background:#fff8e6;border:2px solid #ffe7a8;padding:4px 12px;border-radius:999px}
+/* phones: a compact header so the board shows on the first screen */
+@media(max-width:560px){
+  .page{padding:10px 12px 28px;gap:12px}
+  .badge,.pick .lbl{display:none}
+  .head{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}
+  .logo{font-size:40px;margin:0}
+  .sub{font-size:13.5px;line-height:1.3}
+  .snd{grid-column:1/-1;justify-self:start;margin-top:6px;font-size:12px;padding:3px 10px}
+  .tabs{gap:10px 8px}
+  .tab{min-height:62px;padding:7px 4px 6px;row-gap:3px;border-radius:16px;box-shadow:0 4px 0 var(--cs)}
+  .tab .gl{width:28px;height:28px;font-size:17px;border-radius:9px}
+  .tab .nm{font-size:12.5px}
+  .tab[aria-selected=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c),0 4px 0 5px var(--cs)}
+  .tab[aria-selected=true]::after{display:none}
+  .screen{padding:14px 6px 16px;gap:10px;border-radius:28px}
+  .stamps{padding:3px 10px;gap:6px}.stamp{width:22px;height:22px;font-size:11px}
+  .song b{font-size:24px}
+  .song .how{font-size:14.5px}
+  .boardwrap{padding:16px}
+}
+/* phones, quieter: one header line, emoji-only picker, no stamps or step pill (the wells already show progress) */
+@media(max-width:560px){
+  .snd,.stamps,.song .step{display:none!important}
+  .page{gap:10px}
+  .logo{font-size:34px}
+  .sub{font-size:12.5px;font-weight:700;opacity:.85}
+  .tabs{grid-template-columns:repeat(6,1fr);gap:7px}
+  .tab{min-height:50px;padding:0;justify-items:center;align-content:center;border-radius:14px;box-shadow:0 3px 0 var(--cs)}
+  .tab .gl{width:auto;height:auto;margin:0;background:none;box-shadow:none;font-size:23px}
+  .tab .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tab[aria-selected=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c),0 3px 0 5px var(--cs)}
+  .screen{padding-top:12px}
+  .song .how{font-size:13.5px;opacity:.7;margin-top:4px}
+}
+.foot{grid-column:1/-1;text-align:center;color:var(--soft);font:700 13px var(--text);opacity:.8;margin-top:6px}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .logo span{animation:none}.fsheen{animation:none}.d.next,.plate.soon .halo,.fhead,.boardwrap.full .fliq,.d.pad .lq::before{animation:none!important}
+  .confetti{display:none}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <span class="badge"><i></i>QACR · Healthy.io</span>
+    <h1 class="logo" aria-label="Healthy Arcade"><small aria-hidden="true">Healthy</small><span style="--i:0;--c:#ff5fa2;--cs:#d63c80">A</span><span style="--i:1;--c:#ff9135;--cs:#d86a12">r</span><span style="--i:2;--c:#ffc531;--cs:#d49a00">c</span><span style="--i:3;--c:#2fcf86;--cs:#17a063">a</span><span style="--i:4;--c:#22b5f0;--cs:#0b8bc2">d</span><span style="--i:5;--c:#8b5cf6;--cs:#6533d6">e</span></h1>
+    <p class="sub">Little games to make waiting for your urine test a lot more fun. Yes, really.</p>
+    <span class="snd">🔊 Turn your sound on</span>
+  </header>
+
+  <div class="pick">
+    <span class="lbl">Pick a game</span>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-game="music" style="--c:#ff5fa2;--cs:#d63c80"><span class="gl" aria-hidden="true">🎵</span><span class="nm">Play a Tune</span><span class="ds">Follow the glowing dot</span></button>
+      <button class="tab" role="tab" data-game="memory" style="--c:#8b5cf6;--cs:#6533d6"><span class="gl" aria-hidden="true">🃏</span><span class="nm">Memory Match</span><span class="ds">Flip and find pairs</span></button>
+      <button class="tab" role="tab" data-game="spot" style="--c:#22b5f0;--cs:#0b8bc2"><span class="gl" aria-hidden="true">🔍</span><span class="nm">Spot the Difference</span><span class="ds">Find what changed</span></button>
+      <button class="tab" role="tab" data-game="paint" style="--c:#ff9135;--cs:#d86a12"><span class="gl" aria-hidden="true">🎨</span><span class="nm">Copy the Pattern</span><span class="ds">Paint to match</span></button>
+      <button class="tab" role="tab" data-game="seq" style="--c:#2fcf86;--cs:#17a063"><span class="gl" aria-hidden="true">💡</span><span class="nm">Simon Says</span><span class="ds">Watch, then repeat</span></button>
+      <button class="tab" role="tab" data-game="link" style="--c:#ffb800;--cs:#cf8a00"><span class="gl" aria-hidden="true">🔗</span><span class="nm">Link the Dots</span><span class="ds">Drag same colours</span></button>
+    </div>
+  </div>
+
+  <div class="phonecol">
+  <section class="screen" id="screen">
+    <div class="stamps" id="stamps"></div>
+    <div class="song"><b id="title"></b><span class="step" id="step"></span><p class="how" id="how"></p></div>
+    <div class="wellrow" id="wellrow" hidden aria-hidden="true"></div>
+    <div class="refwrap" id="refwrap" hidden><div class="plate" id="ref"></div></div>
+    <div class="boardwrap" id="wrap"><svg class="flow" aria-hidden="true"><defs><linearGradient id="liq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#1d6ff2"/></linearGradient></defs><mask id="fmask" maskUnits="userSpaceOnUse"><path id="fmaskp" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 10000"/></mask><path class="ftrack" id="ftrack"/><path class="fliq" id="fliq" stroke-dasharray="0 10000"/><path class="fsheen" id="fsheen" mask="url(#fmask)"/></svg><span class="fhead" id="fhead" hidden></span><div class="plate" id="keys"></div></div>
+    <div class="tools"><button class="btn main" id="scanned" hidden>I've scanned it</button><button class="btn main" id="nextSong" hidden>Next song</button><button class="btn" id="hear">Hear this part</button><button class="btn" id="hint">Show me</button><button class="btn" id="mute" aria-pressed="false">Sound on</button></div>
+    <label class="monorow" id="monorow" hidden><input type="checkbox" id="mono"> Monochrome (design test)</label>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let S={};
+let ac=null;
+const GAMES={music:'Play a Tune',memory:'Memory Match',spot:'Spot the Difference',paint:'Copy the Pattern',seq:'Simon Says',link:'Link the Dots'};
+
+/* ---------- the colour board (shared by all games) ---------- */
+/* real board, 852x855 photo coords, 7 of its 9 staggered columns, no QR. */
+const NAMES=['C4','D4','E4','F4','G4','A4','B4','C5','G3','A3','B3','D5','E5','F5','G5'];
+const FREQ=[261.63,293.66,329.63,349.23,392,440,493.88,523.25,196,220,246.94,587.33,659.25,698.46,783.99];
+const P='pad';
+const COLX={0:80,1:195.8,2:311.7,4:427.5,6:543.3,7:659.2,8:775}; /* 9 real columns minus the 4th and 6th, spread edge to edge; the centre column is shifted half a row to keep the stagger */
+const ROW=71,Y0=4; /* row step and top offset: the real board uses 50/87; stretched to use the height freed by the removed lines, clear of the corner markers */
+const DOTS=[
+ [0,3,'#e5534b',0],[0,5,'#7d838c'],[0,7,'#646a73'],[0,9,'#4b515a'],
+ [1,2,'#3fb26b',1],[1,4,'#a8c64a',8],[1,6,P],[1,8,P],[1,10,P],
+ [2,1,'#3456c9',2],[2,3,'#159a8c',9],[2,5,'#7d838c'],[2,7,P],[2,9,P],
+ [4,4,'#6a4bc4',3],[4,6,'#9a5b2e',4],[4,8,P],[4,10,P],
+ [6,1,'#f08a3c',5],[6,3,'#9fd8ee',14],[6,5,'#7d838c'],[6,7,P],[6,9,P],
+ [7,2,'#f5c938',6],[7,4,'#ffffff'],[7,6,P],[7,8,P],[7,10,P],
+ [8,3,'#2f9be0',7],[8,5,'#878d96'],[8,7,'#9ba1a9'],[8,9,'#aeb3ba']];
+const SLOTS=DOTS.map((d,k)=>d[2]===P?-1:k).filter(k=>k>=0); /* the 20 non-pad positions */
+const FIDS=[[80,85],[775,85],[80,765],[775,765,1]];
+const px=x=>(x/852*100).toFixed(2)+'%',py=y=>(y/855*100).toFixed(2)+'%';
+const posOf=d=>`left:${px(COLX[d[0]])};top:${py(Y0+ROW*d[1])}`;
+const hexSvg=(x,y,red)=>`<svg class="fid" style="left:${px(x)};top:${py(y)}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,12 83,31 83,69 50,88 17,69 17,31" fill="#fff" stroke="#1b2333" stroke-width="11" stroke-linejoin="round"/><circle cx="50" cy="50" r="11" fill="${red?'#e5534b':'#1b2333'}"/></svg>`;
+/* corner markers (+ the glow halos on the live board) then one element per dot from dotHtml(d,k,pos) */
+function plateHtml(halo,dotHtml){return (halo?FIDS.map(([x,y])=>`<span class="halo" style="left:${px(x)};top:${py(y)}"></span>`).join(''):'')+FIDS.map(([x,y,r])=>hexSvg(x,y,r)).join('')+DOTS.map((d,k)=>dotHtml(d,k,posOf(d))).join('')}
+/* a well: hollow pink rim, pale inside, liquid rising from the bottom. every dot a game doesn't play with is a well,
+   so each board has two layers only: the dots you play, and the wells that fill as you go. */
+const wellHtml=(d,k,pos)=>`<span class="d pad" data-o="${d[1]*1000+d[0]}" style="${pos}"><i class="lq"></i></span>`;
+const padHtml=wellHtml;
+/* fill the wells top to bottom (then left to right); the one filling now is partly full, in proportion to progress */
+function lightPads(plate,frac){const ws=[...plate.querySelectorAll('.pad')].sort((a,b)=>a.dataset.o-b.dataset.o),f=ws.length*Math.max(0,Math.min(1,frac));
+  ws.forEach((b,i)=>{const lv=Math.max(0,Math.min(1,f-i));b.style.setProperty('--lv',lv);const full=lv>=.999;if(full&&!b.classList.contains('lit')){b.classList.remove('popin');void b.offsetWidth;b.classList.add('popin')}b.classList.toggle('lit',full)})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- monochrome design test ---------- */
+/* one hue: notes are shades of the illustration's blue (low = deep, high = light); coral is the only accent */
+const MONO_GAMES=['music','seq','memory','link'];
+const monoOn=g=>!!S.mono&&MONO_GAMES.includes(g);
+function mix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+const monoShade=t=>t<.5?mix('#183a7a','#2e6ac4',t*2):mix('#2e6ac4','#7db4ea',(t-.5)*2);
+const PITCH=FREQ.map((f,i)=>i).sort((a,b)=>FREQ[a]-FREQ[b]);
+function dotCol(g,k){if(!monoOn(g))return DOTS[k][2];
+  if(g==='seq')return monoShade(SEQ_DOTS.indexOf(k)/(SEQ_DOTS.length-1)); /* the seven spread deep to light */
+  return monoShade(PITCH.indexOf(DOTS[k][3])/(FREQ.length-1))}
+const memCol=(c,n)=>monoOn('memory')?monoShade(c/Math.max(1,n-1)):MEM_COL[c][0]; /* this board's pairs spread over the range */
+
+/* ---------- sound ---------- */
+function tone(f,v,dur,type){if(S.muted||!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+function play(f,soft){const v=soft?.12:.28;tone(f,v,1.1);tone(f*2,v*.25,.8)}
+function knock(){tone(820,.18,.07,'triangle');tone(410,.1,.09,'triangle')}
+function ping(el){if(!el)return;el.classList.add('ping');setTimeout(()=>el.classList.remove('ping'),220)}
+function chime(){if(S.muted||!ac)return;try{[660,880].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+
+/* ============ game 1: play-along ============ */
+/* 11 coloured dots are melody notes; greys/whites are a soft woodblock */
+const SONGS=[ /* short parts of 2-5 notes each */
+  ['Mary Had a Little Lamb',[[2,1,0,1],[2,2,2],[1,1,1],[2,4,4],[2,1,0,1],[2,2,2],[2,1,1],[2,1,0]]],
+  ['Twinkle, Twinkle',[[0,0,4,4],[5,5,4],[3,3,2,2],[1,1,0],[4,4,3,3],[2,2,1],[4,4,3,3],[2,2,1],[0,0,4,4],[5,5,4],[3,3,2,2],[1,1,0]]],
+  ['Ode to Joy',[[2,2,3,4],[4,3,2,1],[0,0,1,2],[2,1,1],[2,2,3,4],[4,3,2,1],[0,0,1,2],[1,0,0]]],
+  ['Jingle Bells',[[2,2,2],[2,2,2],[2,4,0,1,2],[3,3,3,3],[3,2,2,2],[2,1,1,2],[1,4],[2,2,2],[2,2,2],[2,4,0,1,2],[3,3,3,3],[3,2,2,2],[4,4,3,1,0]]],
+  ['Row, Row, Row Your Boat',[[0,0,0],[1,2],[2,1,2],[3,4],[7,7,7],[4,4,4],[2,2,2],[0,0,0],[4,3,2],[1,0]]],
+  ['Amazing Grace',[[8,0,2,0],[2,1,0],[9,8],[8,0,2,0],[2,1,4],[2,4,2,4],[2,0,8],[9,0,0],[9,8],[8,0,2,0],[2,1,0]]],
+  /* Israeli traditional songs: BEST-EFFORT melodies from memory, to be checked by ear and corrected.
+     Each carries its own scale {t: tonic Hz, iv: semitones for degrees 1-8}; dots 0-7 = degrees 1-8,
+     dot 8 = 5th below, dot 9 = 7th below, dot 14 = 5th above the octave. */
+  ['Hava Nagila',[[4,4,6,5,4],[5,5,4,3,4],[3,3,2,1],[2,1,0],[2,2,3,4],[4,3,2],[2,2,3,4],[4,3,2,1,0]],{t:329.63,iv:[0,1,4,5,7,8,10,12]}],
+  ['Hevenu Shalom Aleichem',[[8,0,2,4],[4,3,2],[2,2,3,5],[5,4,3],[4,4,5,7],[7,6,5],[7,6,5,4],[4,3],[3,2],[2,1,0]],{t:293.66,iv:[0,2,3,5,7,8,11,12]}],
+  ['Shalom Chaverim',[[8,0,0,1,2],[2,3,3,2,1],[2,0,1,8],[4,4,3,2],[3,3,2,1],[2,1,8,0]],{t:293.66,iv:[0,2,3,5,7,8,10,12]}]];
+function scaleOf(sc){const f=n=>sc.t*Math.pow(2,n/12),a=FREQ.slice();for(let i=0;i<8;i++)a[i]=f(sc.iv[i]);a[8]=f(sc.iv[4]-12);a[9]=f(sc.iv[6]-12);a[14]=f(sc.iv[4]+12);return a}
+const curFreq=()=>{const sg=SONGS[S.music.song];return sg[2]?scaleOf(sg[2]):FREQ};
+function note(i,soft){play(curFreq()[i],soft)}
+function curPhrase(){const m=S.music;return SONGS[m.song][1][m.phrase]}
+const keyEl=i=>$('keys').querySelector(`.d[data-i="${i}"]`);
+let demoT=[];
+function stopDemo(){demoT.forEach(clearTimeout);demoT=[];if(S.music)S.music.demo=false}
+function demo(){const m=S.music;if(m.won||S.paused||S.game!=='music')return;stopDemo();m.demo=true;drawMusic();const p=curPhrase();
+  p.forEach((n,i)=>demoT.push(setTimeout(()=>{if(S.paused)return;note(n);ping(keyEl(n))},400+i*480)));
+  demoT.push(setTimeout(()=>{m.demo=false;drawMusic()},400+p.length*480+200))}
+function buildMusic(){$('keys').innerHTML=plateHtml(true,(d,k,pos)=>{const [,,col,n]=d;
+  if(col===P||n===undefined)return wellHtml(d,k,pos);
+  return `<button class="d" data-k="${k}" data-i="${n}" style="${pos};background:${dotCol('music',k)}" aria-label="Note ${NAMES[n]}"></button>`})}
+function drawMusic(){const m=S.music,p=curPhrase(),ph=SONGS[m.song][1];
+  $('title').textContent=SONGS[m.song][0];
+  $('step').textContent=m.won?(m.demo?'Your song…':`${m.played} song${m.played===1?'':'s'} played so far`):m.demo?'Listen…':`Part ${m.phrase+1} of ${ph.length}`;
+  $('keys').classList.toggle('done',!!m.won);$('nextSong').hidden=!m.won;
+  const total=ph.reduce((a,x)=>a+x.length,0),done=m.won?total:ph.slice(0,m.phrase).reduce((a,x)=>a+x.length,0)+m.pos;
+  lightPads($('keys'),done/total);
+  const showNext=!m.demo&&!m.won&&!S.paused;
+  $('keys').classList.toggle('cue',showNext);
+  $('keys').querySelectorAll('.d').forEach(k=>{const on=showNext&&k.dataset.i!==undefined&&+k.dataset.i===p[m.pos];k.classList.toggle('next',on);k.classList.toggle('strong',on&&m.misses>=2)});
+  $('hear').textContent=m.won?'Hear my song':'Hear this part';$('hear').disabled=m.demo;drawCentre();
+}
+/* the reward: a wave across the board, a chime, then the whole song played back on the dots */
+function celebrate(){burst();const dots=[...$('keys').querySelectorAll('.d:not(.pad)')];dots.forEach(b=>{const x=parseFloat(b.style.left)||0;b.style.animationDelay=(x*9)+'ms';b.classList.add('wave')});
+  setTimeout(()=>dots.forEach(b=>{b.classList.remove('wave');b.style.animationDelay=''}),1700);chime();setTimeout(replaySong,1400)}
+function replaySong(){const m=S.music;if(!m.won||S.paused||S.game!=='music')return;stopDemo();m.demo=true;drawMusic();let t=200;
+  SONGS[m.song][1].forEach(ph=>{ph.forEach(n=>{demoT.push(setTimeout(()=>{if(S.paused)return;note(n);ping(keyEl(n))},t));t+=380});t+=220});
+  demoT.push(setTimeout(()=>{m.demo=false;drawMusic()},t+300))}
+function nextSong(){const m=S.music;stopDemo();m.song=(m.song+1)%SONGS.length;m.phrase=0;m.pos=0;m.misses=0;m.won=false;drawGame()}
+$('nextSong').onclick=nextSong;
+function musicTap(b){const m=S.music;if(m.demo||m.won)return;const p=curPhrase();ping(b);
+  const i=+b.dataset.i;if(i!==p[m.pos]){note(i,true);m.misses++;drawMusic();return}
+  note(i);m.pos++;m.misses=0;
+  if(m.pos>=p.length){m.pos=0;m.phrase++;if(m.phrase>=SONGS[m.song][1].length){m.phrase=0;m.won=true;m.played++;drawMusic();celebrate();return}}
+  drawMusic()}
+/* review shortcuts: tap the song title to skip to the next song; in the other games tap the title to jump to scan time */
+$('title').onclick=()=>{if(S.game!=='music'){if(!S.paused)deadline=Math.min(deadline,Date.now()+1500);return}const m=S.music;stopDemo();m.song=(m.song+1)%SONGS.length;m.phrase=0;m.pos=0;m.misses=0;m.won=false;drawGame()};
+$('hear').onclick=()=>{if(S.game==='seq'){playSeq();return}if(S.music.won){replaySong();return}S.music.pos=0;demo()};
+
+/* ============ game 2: memory pairs ============ */
+/* some board dots start face-down; flip two at a time to find matching colours.
+   each colour has its own note, so a pair also sounds the same. */
+const MEM_COL=[['#e5534b',0],['#3fb26b',1],['#3456c9',2],['#f5c938',6],['#159a8c',5],['#6a4bc4',3],['#2f9be0',7],['#f08a3c',4]];
+const MEM_PAIRS=[3,4,6,8]; /* pairs per board; stays at 8 after the fourth board */
+let memT=0;
+function newMemRound(m){const n=MEM_PAIRS[Math.min(m.round,MEM_PAIRS.length-1)],ks=shuffle(SLOTS.slice()).slice(0,2*n),cs=shuffle([...Array(n).keys(),...Array(n).keys()]);
+  m.cards={};ks.forEach((k,i)=>m.cards[k]={c:cs[i],st:0});m.open=[];m.won=false;m.n=n}
+function buildMemory(){$('keys').innerHTML=plateHtml(true,(d,k,pos)=>S.memory.cards[k]?`<button class="d card" data-k="${k}" style="${pos}" aria-label="Hidden dot"></button>`:wellHtml(d,k,pos))}
+function drawMemory(){const m=S.memory,found=Object.values(m.cards).filter(c=>c.st===2).length/2;
+  $('title').textContent='Memory Match';$('step').textContent=`Board ${m.round+1} · ${found} of ${m.n} pairs`;
+  $('keys').classList.remove('cue');
+  $('keys').querySelectorAll('.card').forEach(b=>{const c=m.cards[b.dataset.k],up=c.st>0;b.classList.toggle('up',up);b.classList.toggle('done',c.st===2);b.style.background=up?memCol(c.c,m.n):'';b.setAttribute('aria-label',up?'Colour shown':'Hidden dot')});
+  lightPads($('keys'),found/m.n);
+  winBox(m.won,'All pairs found!','Next board',()=>{m.round++;newMemRound(m);buildMemory();drawGame()})}
+function memTap(b){const m=S.memory,c=m.cards[b.dataset.k];if(!c||c.st||m.open.length>=2||m.won)return;
+  c.st=1;m.open.push(b.dataset.k);play(FREQ[MEM_COL[c.c][1]]);
+  if(m.open.length===2){const [a,z]=m.open.map(k=>m.cards[k]);
+    if(a.c===z.c){a.st=z.st=2;m.open=[];if(Object.values(m.cards).every(x=>x.st===2)){m.won=true;setTimeout(chime,350)}}
+    else memT=setTimeout(()=>{a.st=z.st=0;m.open=[];drawMemory()},1100)}
+  drawMemory()}
+
+/* ============ game 3: spot the difference ============ */
+/* the small top board is the real board; on the big one a few dots changed colour. tap them on either board. */
+const SPOT_N=[3,3,4,4,5];
+const VIVID=['#e5534b','#3fb26b','#3456c9','#f5c938','#159a8c','#6a4bc4','#2f9be0','#f08a3c'];
+const NEAR={'#3456c9':['#2f9be0','#6a4bc4'],'#2f9be0':['#3456c9','#159a8c','#9fd8ee'],'#9fd8ee':['#2f9be0'],'#e5534b':['#f08a3c','#9a5b2e'],'#f08a3c':['#e5534b','#f5c938','#9a5b2e'],'#9a5b2e':['#f08a3c','#e5534b'],'#3fb26b':['#159a8c','#a8c64a'],'#159a8c':['#3fb26b','#2f9be0'],'#a8c64a':['#3fb26b','#f5c938'],'#6a4bc4':['#3456c9'],'#f5c938':['#f08a3c','#a8c64a']}; /* too close to be fair */
+function newSpotRound(s){const n=SPOT_N[Math.min(s.round,SPOT_N.length-1)],ks=shuffle(SLOTS.filter(k=>DOTS[k][3]!==undefined)).slice(0,n);s.diff={};
+  ks.forEach(k=>{const o=DOTS[k][2],pool=VIVID.filter(c=>c!==o&&!(NEAR[o]||[]).includes(c));s.diff[k]=pool[Math.floor(Math.random()*pool.length)]});
+  s.found=[];s.misses=0;s.hint=false;s.won=false;s.n=n}
+function buildSpot(){const s=S.spot,dot=live=>(d,k,pos)=>d[2]===P||d[3]===undefined?wellHtml(d,k,pos):`<button class="d" data-k="${k}" style="${pos};background:${live&&s.diff[k]||d[2]}" aria-label="Dot"></button>`;
+  $('keys').innerHTML=plateHtml(true,dot(true));$('ref').innerHTML=plateHtml(false,dot(false))}
+function drawSpot(){const s=S.spot,left=Object.keys(s.diff).filter(k=>!s.found.includes(k)),hk=!s.won&&!S.paused&&(s.hint||s.misses>=3)?left[0]:null;
+  $('title').textContent='Spot the Difference';$('step').textContent=`Board ${s.round+1} · ${s.found.length} of ${s.n} found`;
+  $('keys').classList.remove('cue');
+  [$('keys'),$('ref')].forEach(pl=>{pl.querySelectorAll('.d[data-k]').forEach(b=>{b.classList.toggle('found',s.found.includes(b.dataset.k));b.classList.toggle('next',pl.id==='keys'&&b.dataset.k===hk)});lightPads(pl,s.found.length/s.n)});
+  $('hint').disabled=s.won;
+  winBox(s.won,'Well spotted!','Next board',()=>{s.round++;newSpotRound(s);buildSpot();drawGame()})}
+function spotTap(b){const s=S.spot,k=b.dataset.k;if(s.won)return;ping(b);
+  if(s.diff[k]&&!s.found.includes(k)){s.found.push(k);s.misses=0;s.hint=false;play(FREQ[s.found.length+1]);if(s.found.length===s.n){s.won=true;setTimeout(chime,300)}}
+  else{knock();s.misses++}
+  drawSpot()}
+
+/* ============ game 4: colour sequence ============ */
+/* the board plays a short run of dots; repeat it. it starts at 2 and grows by one after each success. a mistake just
+   replays the same run; after two misses in a row the next dot is shown. 8 in a row finishes the board. */
+const SEQ_DOTS=[0,4,9,14,18,23,28]; /* red, green, blue, purple, orange, yellow, sky */
+const SEQ_GOAL=8,SEQ_STEP=750;
+let seqT=[];
+const seqPick=prev=>{let k;do{k=SEQ_DOTS[Math.floor(Math.random()*SEQ_DOTS.length)]}while(k===prev);return k};
+function newSeq(q){q.run=[seqPick()];q.run.push(seqPick(q.run[0]));q.pos=0;q.misses=0;q.best=q.best||0;q.playing=false;q.msg='';q.won=false}
+function stopSeq(){seqT.forEach(clearTimeout);seqT=[];if(S.seq)S.seq.playing=false}
+function seqNote(k){play(FREQ[DOTS[k][3]])}
+function playSeq(){const q=S.seq;if(!q||q.won||S.paused||S.game!=='seq')return;stopSeq();q.playing=true;q.pos=0;drawSeq();
+  q.run.forEach((k,i)=>seqT.push(setTimeout(()=>{if(S.paused)return;seqNote(k);const el=$('keys').querySelector(`.d[data-k="${k}"]`);if(el){el.classList.add('show');setTimeout(()=>el.classList.remove('show'),SEQ_STEP*.6)}},700+i*SEQ_STEP)));
+  seqT.push(setTimeout(()=>{q.playing=false;if(q.msg.startsWith('Not')||q.msg.startsWith('Well'))q.msg='';drawSeq()},700+q.run.length*SEQ_STEP))}
+function buildSeq(){$('keys').innerHTML=plateHtml(true,(d,k,pos)=>SEQ_DOTS.includes(k)?`<button class="d" data-k="${k}" style="${pos};background:${dotCol('seq',k)}" aria-label="Dot"></button>`:wellHtml(d,k,pos))}
+function drawSeq(){const q=S.seq,hk=!q.playing&&!q.won&&!S.paused&&q.misses>=2?String(q.run[q.pos]):null;
+  $('title').textContent='Simon Says';
+  $('step').textContent=q.playing?'Watch and listen…':(q.msg||`Your turn: ${q.pos} of ${q.run.length}`)+(q.best?` · best ${q.best}`:'');
+  $('keys').classList.remove('cue');
+  $('keys').querySelectorAll('.d[data-k]').forEach(b=>b.classList.toggle('next',b.dataset.k===hk));
+  lightPads($('keys'),Math.min(1,(q.run.length-2)/(SEQ_GOAL-2)));
+  $('hear').textContent='Watch again';$('hear').disabled=q.playing||q.won;
+  winBox(q.won,'Great memory!','Start a new run',()=>{newSeq(q);drawGame();playSeq()})}
+function seqTap(b){const q=S.seq,k=+b.dataset.k;if(q.playing||q.won)return;ping(b);
+  if(k===q.run[q.pos]){seqNote(k);q.pos++;q.msg='';
+    if(q.pos===q.run.length){const n=q.run.length;q.best=Math.max(q.best,n);q.misses=0;q.pos=0;
+      if(n>=SEQ_GOAL){q.won=true;setTimeout(chime,300);drawSeq();return}
+      q.msg=`Well done! ${n} in a row.`;q.run.push(seqPick(q.run[n-1]));drawSeq();setTimeout(playSeq,1200);return}
+    drawSeq();return}
+  knock();q.misses++;q.pos=0;q.msg='Not quite. Watch again.';drawSeq();setTimeout(playSeq,1000)}
+
+$('hint').onclick=()=>{if(S.game==='spot'){S.spot.hint=true;drawSpot()}else if(S.game==='paint'){S.paint.hint=true;drawPaint()}};
+
+/* ============ game 6: link the dots ============ */
+/* drag through neighbouring dots of the same colour to link them; lifting the finger clears the link and new dots fade
+   in where they were. closing a loop clears every dot of that colour. every board position is a dot to play: progress
+   is a row of 6 wells above the board, filling left to right. no move limit, no fail state; full wells finish the board. */
+const LINK_COL=['#e5534b','#3456c9','#f5c938','#3fb26b'];
+const LINK_GOAL=[36,48,60,72]; /* dots to clear per board (6, 8, 10, 12 per well); stays at 72 */
+const LINK_ALL=DOTS.map((d,k)=>k); /* all 32 positions */
+const LINK_WELLS=6;
+const linkCol=i=>monoOn('link')?monoShade(i/(LINK_COL.length-1)):LINK_COL[i];
+const LINK_RUN=[0,1,2,3,4,5,6,7,11,12,13,14]; /* rising notes as the link grows: C4 up to G5 */
+const dotXY=k=>[COLX[DOTS[k][0]],Y0+ROW*DOTS[k][1]];
+const NEXT_TO=(()=>{const m={};LINK_ALL.forEach(a=>{const [ax,ay]=dotXY(a);m[a]=LINK_ALL.filter(b=>b!==a&&Math.hypot(dotXY(b)[0]-ax,dotXY(b)[1]-ay)<150)});return m})();
+const linkColours=()=>4; /* all four from the start: with 32 dots, three colours made loops too easy */
+function linkHasMove(l){return LINK_ALL.some(a=>NEXT_TO[a].some(b=>l.col[a]===l.col[b]))}
+function linkFill(l,ks){ks.forEach(k=>{l.col[k]=Math.floor(Math.random()*linkColours(l))});
+  /* never leave the board without a move: copy a neighbour's colour onto one of the new dots */
+  if(!linkHasMove(l)){const k=ks.length?ks[0]:LINK_ALL[0];l.col[k]=l.col[NEXT_TO[k][0]]}}
+function newLinkRound(l){l.goal=LINK_GOAL[Math.min(l.round,LINK_GOAL.length-1)];l.cleared=0;l.won=false;l.col={};linkFill(l,LINK_ALL.slice());l.chain=[];l.loop=false}
+function buildLink(){$('keys').innerHTML='<svg class="links" viewBox="0 0 852 855" preserveAspectRatio="none" aria-hidden="true"><polyline id="lkline" fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>'+
+  plateHtml(true,(d,k,pos)=>`<button class="d lk" data-k="${k}" style="${pos}" aria-label="Dot"></button>`);
+  $('keys').classList.add('linking');
+  $('wellrow').innerHTML=Array.from({length:LINK_WELLS},(_,i)=>`<span class="d pad" data-o="${i}"><i class="lq"></i></span>`).join('')}
+function drawLink(){const l=S.link,ch=l.chain||[];
+  $('title').textContent='Link the Dots';
+  $('step').textContent=`Board ${l.round+1} · ${Math.min(l.cleared,l.goal)} of ${l.goal} cleared`;
+  $('keys').classList.remove('cue');
+  $('keys').querySelectorAll('.d.lk').forEach(b=>{const k=+b.dataset.k;b.style.background=linkCol(l.col[k]);b.classList.toggle('sel',ch.includes(k))});
+  const line=$('lkline');if(line){line.setAttribute('points',ch.map(k=>dotXY(k).join(',')).join(' '));line.setAttribute('stroke',ch.length?linkCol(l.col[ch[0]]):'none')}
+  lightPads($('wellrow'),Math.min(1,l.cleared/l.goal));
+  winBox(l.won,'Board cleared!','Next board',()=>{l.round++;newLinkRound(l);buildLink();drawGame()})}
+function linkAt(e){const r=$('keys').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*852,y=(e.clientY-r.top)/r.height*855;
+  let best=-1,bd=1e9;LINK_ALL.forEach(k=>{const [dx,dy]=dotXY(k),d=Math.hypot(x-dx,y-dy);if(d<bd){bd=d;best=k}});return bd<=56?best:-1}
+function linkNote(n){play(FREQ[LINK_RUN[Math.min(n,LINK_RUN.length)-1]])}
+function linkCancel(){if(S.link){S.link.chain=[];S.link.loop=false}}
+$('keys').addEventListener('pointerdown',e=>{if(S.game!=='link'||S.paused||S.link.won)return;const k=linkAt(e);if(k<0)return;
+  e.preventDefault();try{$('keys').setPointerCapture(e.pointerId)}catch(_){}S.link.chain=[k];S.link.loop=false;linkNote(1);drawLink()});
+$('keys').addEventListener('pointermove',e=>{const l=S.link;if(S.game!=='link'||!l||!l.chain.length||S.paused)return;const k=linkAt(e),ch=l.chain,last=ch[ch.length-1];
+  if(k<0||k===last)return;
+  if(ch.length>1&&k===ch[ch.length-2]){ch.pop();l.loop=false;drawLink();return} /* slide back to undo */
+  if(l.loop||!NEXT_TO[last].includes(k)||l.col[k]!==l.col[last])return;
+  if(ch.includes(k)){if(ch.length>=3){l.loop=true;ch.push(k);chime();drawLink()}return} /* closed a loop */
+  ch.push(k);linkNote(ch.length);drawLink()});
+function linkRelease(){const l=S.link;if(S.game!=='link'||!l||!l.chain.length)return;const ch=l.chain;l.chain=[];
+  if(S.paused||new Set(ch).size<2){l.loop=false;drawLink();return}
+  const colour=l.col[ch[0]],ks=l.loop?LINK_ALL.filter(k=>l.col[k]===colour):[...new Set(ch)];l.loop=false;
+  l.cleared+=ks.length;drawLink();
+  const els=ks.map(k=>$('keys').querySelector(`.d.lk[data-k="${k}"]`)).filter(Boolean);els.forEach(b=>b.classList.add('gone'));
+  setTimeout(()=>{if(S.game!=='link')return;linkFill(l,ks);
+    if(l.cleared>=l.goal&&!l.won){l.won=true;setTimeout(chime,200)}
+    drawLink();els.forEach(b=>{b.classList.remove('gone');b.classList.add('fresh');setTimeout(()=>b.classList.remove('fresh'),340)})},260)}
+$('keys').addEventListener('pointerup',linkRelease);$('keys').addEventListener('pointercancel',()=>{linkCancel();if(S.game==='link')drawLink()});
+function linkTap(){} /* links are drawn by dragging; a plain tap does nothing */
+
+/* ============ game 7: paint the board ============ */
+/* the small top board is the target. tap dots on the big board to cycle blank > red > blue > yellow > blank until
+   both match. a correctly painted dot gets a green ring; "Show me" pulses one dot that still needs changing. */
+const PAINT=['#eef0f3','#e5534b','#3456c9','#f5c938'];
+const PAINT_NOTE=[null,0,2,4];
+const PAINT_N=[4,6,8,10]; /* dots to paint per board; stays at 10 */
+function newPaintRound(p){const n=PAINT_N[Math.min(p.round,PAINT_N.length-1)],ks=shuffle(SLOTS.slice()).slice(0,n);p.target={};p.cur={};
+  SLOTS.forEach(k=>{p.target[k]=0;p.cur[k]=0});ks.forEach(k=>p.target[k]=1+Math.floor(Math.random()*3));p.hint=false;p.won=false;p.n=n}
+function buildPaint(){const p=S.paint,pad=wellHtml;
+  $('keys').innerHTML=plateHtml(true,(d,k,pos)=>d[2]===P?pad(d,k,pos):`<button class="d paint" data-k="${k}" style="${pos}" aria-label="Dot"></button>`);
+  $('ref').innerHTML=plateHtml(false,(d,k,pos)=>d[2]===P?pad(d,k,pos):`<span class="d${p.target[k]?'':' blank'}" style="${pos};${p.target[k]?'background:'+PAINT[p.target[k]]:''}"></span>`)}
+function drawPaint(){const p=S.paint,wrong=SLOTS.filter(k=>p.cur[k]!==p.target[k]),done=SLOTS.filter(k=>p.target[k]&&p.cur[k]===p.target[k]).length,hk=p.hint&&!p.won&&!S.paused?String(wrong[0]):null;
+  $('title').textContent='Copy the Pattern';$('step').textContent=`Board ${p.round+1} · ${done} of ${p.n} painted`;
+  $('keys').classList.remove('cue');
+  $('keys').querySelectorAll('.paint').forEach(b=>{const k=b.dataset.k,c=p.cur[k];b.style.background=c?PAINT[c]:'';b.classList.toggle('blank',!c);b.classList.toggle('ok',!!c&&c===p.target[k]);b.classList.toggle('next',k===hk)});
+  const frac=Math.max(0,1-wrong.length/p.n);[$('keys'),$('ref')].forEach(pl=>lightPads(pl,frac));
+  $('hint').disabled=p.won;
+  winBox(p.won,'Perfect match!','Next board',()=>{p.round++;newPaintRound(p);buildPaint();drawGame()})}
+function paintTap(b){const p=S.paint,k=b.dataset.k;if(p.won)return;ping(b);p.cur[k]=(p.cur[k]+1)%PAINT.length;
+  PAINT_NOTE[p.cur[k]]===null?knock():play(FREQ[PAINT_NOTE[p.cur[k]]],p.cur[k]!==p.target[k]);
+  if(p.cur[k]===p.target[k])p.hint=false;
+  if(SLOTS.every(x=>p.cur[x]===p.target[x])){p.won=true;setTimeout(chime,300)}
+  drawPaint()}
+
+/* ============ carry-over stamps (all games) ============ */
+/* one stamp per gap for playing during it (at least 5 taps), shown when it is time to scan; the set is only
+   complete after the last scan. 4 slots here; in the product the count would follow the algo's scans. */
+const STAMP_N=4,STAMP_COL=['#e5534b','#3fb26b','#3456c9','#f5c938'];
+function drawStamps(){$('stamps').innerHTML='<span class="lbl">Stamps</span>'+Array.from({length:STAMP_N},(_,i)=>i<S.stamps?`<span class="stamp on${S.newStamp&&i===S.stamps-1?' new':''}" style="background:${STAMP_COL[i]}">★</span>`:'<span class="stamp"></span>').join('');
+  $('stamps').setAttribute('aria-label',`${S.stamps} of ${STAMP_N} stamps`)}
+$('screen').addEventListener('pointerdown',e=>{if(!S.paused&&!e.target.closest('#scanned'))S.act=(S.act||0)+1});
+
+/* ============ shared shell ============ */
+const HOW={link:'Drag through dots of the same colour to link them. Close a loop to clear that whole colour.',seq:'Watch the dots light up, then tap them in the same order.',paint:'Tap dots to change their colour until your board matches the small one.',music:()=>S.music.won?`Well played! You played all of ${SONGS[S.music.song][0]}.`:'Tap the dot that lights up. The tune waits for you.',memory:'Tap two dots to find a matching pair.',spot:()=>`Find the ${S.spot.n} dots that are different between the two boards.`};
+function drawCentre(){const zero=!!S.paused&&S.left===0,soon=(!!S.soon&&!S.paused)||zero,h=$('how'),how=HOW[S.game];
+  $('keys').classList.toggle('soon',soon);h.classList.toggle('soon',soon);h.classList.toggle('yay',!soon&&S.game==='music'&&!!S.music.won);
+  if(zero&&S.newStamp)$('step').textContent=S.stamps===STAMP_N?'Stamp collection complete!':`Stamp earned for playing: ${S.stamps} of ${STAMP_N}.`;
+  h.textContent=zero?'Time to scan. Tap "I\'ve scanned it" when you\'re done. The game waits here.':soon?'Scan coming up. Get ready to scan.':(typeof how==='function'?how():how)}
+function drawGame(){({music:drawMusic,memory:drawMemory,spot:drawSpot,seq:drawSeq,paint:drawPaint,link:drawLink})[S.game]();drawStamps();
+  $('mute').textContent=S.muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',S.muted);drawCentre()}
+function render(){const g=S.game;$('keys').classList.remove('linking');({music:buildMusic,memory:buildMemory,spot:buildSpot,seq:buildSeq,paint:buildPaint,link:buildLink})[g]();
+  $('keys').classList.toggle('mono',monoOn(g));$('wellrow').classList.toggle('mono',monoOn(g));$('wellrow').hidden=g!=='link';$('monorow').hidden=!MONO_GAMES.includes(g);$('mono').checked=!!S.mono;
+  $('refwrap').hidden=g!=='spot'&&g!=='paint';$('hear').hidden=g!=='music'&&g!=='seq';$('nextSong').hidden=true;$('hint').hidden=g!=='spot'&&g!=='paint';$('title').classList.add('skip');
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.game===g));
+  drawGame();drawFeedback()}
+function closeOpenCards(){clearTimeout(memT);const m=S.memory;m.open.forEach(k=>{m.cards[k].st=0});m.open=[]}
+function setGame(g){if(g===S.game)return;stopDemo();stopSeq();closeOpenCards();linkCancel();S.game=g;FB.dirty=false;winBox(false);render();if(g==='seq')playSeq()}
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)setGame(t.dataset.game)});
+function onTap(e){const b=e.target.closest('.d[data-k]');if(!b||S.paused)return;({music:musicTap,memory:memTap,spot:spotTap,seq:seqTap,paint:paintTap,link:linkTap})[S.game](b)}
+$('keys').addEventListener('click',onTap);$('ref').addEventListener('click',onTap);
+$('mute').onclick=()=>{S.muted=!S.muted;drawGame()};
+$('mono').onchange=e=>{S.mono=e.target.checked;render()};
+function winBox(on,title,label,next){const g=$('screen');let w=g.querySelector('.win');if(!on){w&&w.remove();return}
+  if(!w){w=document.createElement('div');w.className='win';g.appendChild(w);burst()}
+  w.innerHTML=`<b>${title}</b><button class="btn main">${label}</button>`;w.querySelector('button').onclick=next}
+
+/* ---------- scan timer: liquid around the board ---------- */
+let deadline=0;
+const SOON_MS=20000;
+function showScanNow(){$('scanned').hidden=false;drawCentre();drawFlow()}
+let flowL=0;
+function buildFlow(){const w=$('wrap'),svg=w.querySelector&&w.querySelector('.flow'),W=w.clientWidth,H=w.clientHeight;if(!svg||!W||!H)return;
+  const pad=22,i=11,r=0.07*(W-2*pad)+(pad-i),d=`M${W/2} ${i}H${W-i-r}A${r} ${r} 0 0 1 ${W-i} ${i+r}V${H-i-r}A${r} ${r} 0 0 1 ${W-i-r} ${H-i}H${i+r}A${r} ${r} 0 0 1 ${i} ${H-i-r}V${i+r}A${r} ${r} 0 0 1 ${i+r} ${i}Z`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);['ftrack','fliq','fsheen','fmaskp'].forEach(id=>$(id).setAttribute('d',d));const mk=$('fmask');mk.setAttribute('x',-20);mk.setAttribute('y',-20);mk.setAttribute('width',W+40);mk.setAttribute('height',H+40);flowL=$('fliq').getTotalLength?$('fliq').getTotalLength():0;drawFlow()}
+/* drawn every animation frame from the clock, so the liquid creeps continuously instead of stepping */
+function drawFlow(){if(!flowL)return;const left=S.paused?S.left:Math.max(0,deadline-Date.now()),f=S.paused&&S.left===0?1:Math.min(1,Math.max(0,1-left/S.gapMs)),pth=$('fliq'),h=$('fhead'),da=`${(flowL*f).toFixed(1)} ${(flowL+1).toFixed(1)}`;
+  pth.setAttribute('stroke-dasharray',da);$('fmaskp').setAttribute('stroke-dasharray',da);$('wrap').classList.toggle('full',f>=1);
+  h.hidden=f<=0.002||f>=1;if(!h.hidden){const pt=pth.getPointAtLength(flowL*f);h.style.left=pt.x+'px';h.style.top=pt.y+'px'}}
+function startGap(){deadline=Date.now()+S.left;S.paused=false;$('scanned').hidden=true}
+function tick(){if(!S.paused){S.left=Math.max(0,deadline-Date.now());const soon=S.left>0&&S.left<=SOON_MS;if(soon!==!!S.soon){S.soon=soon;drawCentre()}if(S.left===0){S.paused=true;stopDemo();stopSeq();closeOpenCards();linkCancel();S.newStamp=S.act>=5&&S.stamps<STAMP_N;if(S.newStamp)S.stamps++;S.act=0;drawGame();showScanNow();chime()}}
+  drawFlow()}
+$('scanned').onclick=()=>{S.gap++;S.left=S.gapMs;S.soon=false;S.newStamp=false;S.act=0;startGap();
+  drawGame();tick();if(S.game==='seq')playSeq()};
+
+/* ---------- team feedback removed for the public showcase: kept as no-ops so the shell needs no changes ---------- */
+const FB={dirty:false};
+function drawFeedback(){}
+function initFeedback(){}
+
+/* ---------- confetti burst on a win ---------- */
+const CONF_COL=['#ff5fa2','#ff9135','#ffc531','#2fcf86','#22b5f0','#8b5cf6','#3d7bff'];
+function burst(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const host=$('screen'),c=document.createElement('div');c.className='confetti';c.setAttribute('aria-hidden','true');
+  for(let i=0;i<46;i++){const e=document.createElement('i'),a=Math.random()*Math.PI*2,r=120+Math.random()*220;
+    if(i%3===0)e.className='r';
+    e.style.cssText=`--c:${CONF_COL[i%CONF_COL.length]};--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r*.8+90).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;--dl:${(Math.random()*.12).toFixed(2)}s`;
+    c.appendChild(e)}
+  host.appendChild(c);setTimeout(()=>c.remove(),1800)}
+
+/* ---------- start ---------- */
+function start(d){S={game:d.game||'music',gap:d.gap||1,gapMs:120000,left:d.left||120000,paused:false,muted:!!d.muted,mono:!!d.mono,
+    music:d.music||{song:0,phrase:0,pos:0,misses:0,played:0,won:false},memory:d.memory||{round:0},spot:d.spot||{round:0}};
+  S.paint=d.paint||{round:0};if(!S.paint.target)newPaintRound(S.paint);
+  S.seq=d.seq||{};if(!S.seq.run)newSeq(S.seq);S.seq.playing=false;
+  S.link=d.link||{round:0};if(!S.link.col||Object.keys(S.link.col).length<DOTS.length)newLinkRound(S.link);S.link.chain=[];S.link.loop=false;
+  S.stamps=d.stamps||0;S.act=d.act||0;S.newStamp=!!d.newStamp;
+  S.music.demo=false;
+  if(!S.memory.cards)newMemRound(S.memory);else{S.memory.open=S.memory.open||[];closeOpenCards()}
+  if(!S.spot.diff)newSpotRound(S.spot);
+  render();buildFlow();if(window.ResizeObserver){new ResizeObserver(()=>buildFlow()).observe($('wrap'))}
+  if(d.paused){S.paused=true;showScanNow()}else startGap();tick();setInterval(tick,250);initFeedback()}
+(function flowFrame(){drawFlow();if(window.requestAnimationFrame)requestAnimationFrame(flowFrame)})();
+window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+/* phones fire resize when the address bar shows or hides on scroll; only rebuild when the width really changes */
+let rt,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===lastW){buildFlow();return}lastW=innerWidth;render();buildFlow()},150)});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body>
+</html>
